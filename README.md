@@ -8,7 +8,7 @@ Rust client for [Bivia](https://articul8.ai/bivia) by [Articul8 AI](https://arti
 
 ```toml
 [dependencies]
-bivia = "1.0"
+bivia = "1.1"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -130,6 +130,35 @@ async fn main() -> Result<(), bivia::BiviaError> {
 }
 ```
 
+### File uploads (multipart)
+
+Skip base64 encoding — send files directly:
+
+```rust,no_run
+use bivia::{Client, FileUpload, types::GroundParams};
+
+#[tokio::main]
+async fn main() -> Result<(), bivia::BiviaError> {
+    let client = Client::new()?;
+
+    let photo = std::fs::read("damage.jpg")?;
+    let result = client.grounding().image_with_files(
+        GroundParams {
+            question: Some("the damage".into()),
+            ..Default::default()
+        },
+        vec![FileUpload::new("image", "damage.jpg", photo)],
+    ).await?;
+
+    for region in result.value {
+        println!("{}: {:?}", region.label, region.box_coords);
+    }
+    Ok(())
+}
+```
+
+Works on every decision endpoint — use `boolean_with_files`, `choice_with_files`, etc.
+
 ### Batch (SystemOne)
 
 ```rust,no_run
@@ -198,4 +227,4 @@ async fn main() -> Result<(), bivia::BiviaError> {
 
 ## License
 
-MIT
+Apache-2.0. See [LICENSE](LICENSE).
